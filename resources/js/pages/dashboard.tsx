@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Head } from '@inertiajs/react';
+import { type ColumnDef } from '@tanstack/react-table';
 import {
     Calendar,
     CheckCircle2,
@@ -16,6 +17,7 @@ import {
     UserPlus,
     Zap,
 } from 'lucide-react';
+import { DataTable } from '@/components/data-table/data-table';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 
@@ -95,7 +97,16 @@ const CHANNEL_VOLUMES = [
     { ch: 'telegram' as const, value: 720 },
 ];
 
-const TEAM = [
+type TeamRow = {
+    rank: number;
+    name: string;
+    color: string;
+    convs: number;
+    response: string;
+    csat: number;
+};
+
+const TEAM: TeamRow[] = [
     { rank: 1, name: 'Budi Santoso', color: '#3B82F6', convs: 47, response: '1m 12s', csat: 4.9 },
     { rank: 2, name: 'Dewi Rahayu', color: '#EC4899', convs: 41, response: '1m 38s', csat: 4.8 },
     { rank: 3, name: 'Ari Rizki', color: '#10B981', convs: 38, response: '2m 04s', csat: 4.7 },
@@ -169,7 +180,7 @@ function StatCard({ s }: { s: StatItem }) {
     const Trend = s.trendUp ? TrendingUp : TrendingDown;
     const trendColor = s.trendUp ? 'text-emerald-500' : 'text-rose-500';
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
             <div className="flex items-start justify-between">
                 <span
                     className="flex h-11 w-11 items-center justify-center rounded-xl"
@@ -214,7 +225,7 @@ function ChannelVolumeChart() {
     const yMax = step * yTicks;
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between">
                 <div>
                     <h3 className="text-base font-semibold text-[#1E2A78]">
@@ -247,24 +258,26 @@ function ChannelVolumeChart() {
                         {data.map((d) => {
                             const ch = channels[d.ch];
                             const pct = (d.value / yMax) * 100;
+                            const label = `${ch.name}: ${cleanIDR(d.value)} pesan`;
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={d.ch}
-                                    className="group relative flex w-full max-w-[64px] flex-col items-center"
+                                    aria-label={label}
+                                    title={label}
+                                    className="group relative flex w-full max-w-[64px] cursor-default flex-col items-center justify-end focus-visible:outline-none"
                                 >
-                                    <div
-                                        className="absolute -top-7 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100"
-                                    >
+                                    <div className="pointer-events-none absolute -top-7 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
                                         {cleanIDR(d.value)}
                                     </div>
                                     <div
-                                        className="w-full rounded-t-lg transition-all group-hover:brightness-110"
+                                        className="w-full rounded-t-lg transition-all group-hover:brightness-110 group-focus-visible:ring-2 group-focus-visible:ring-[#3B82F6] group-focus-visible:ring-offset-2"
                                         style={{
                                             height: `${pct}%`,
                                             background: `linear-gradient(180deg, ${ch.color}, ${ch.color}CC)`,
                                         }}
                                     />
-                                </div>
+                                </button>
                             );
                         })}
                     </div>
@@ -298,7 +311,7 @@ function ChannelDonut() {
     let offset = 0;
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div>
                 <h3 className="text-base font-semibold text-[#1E2A78]">
                     Distribusi Channel
@@ -309,7 +322,20 @@ function ChannelDonut() {
             </div>
 
             <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-around">
-                <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden>
+                <svg
+                    width="200"
+                    height="200"
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={`Distribusi channel: ${data
+                        .map(
+                            (d) =>
+                                `${channels[d.ch].name} ${Math.round(
+                                    (d.value / total) * 100,
+                                )}%`,
+                        )
+                        .join(', ')}`}
+                >
                     <circle
                         cx="100"
                         cy="100"
@@ -414,74 +440,110 @@ function Avatar({
     );
 }
 
+const teamColumns: ColumnDef<TeamRow>[] = [
+    {
+        id: 'rank',
+        header: '#',
+        accessorKey: 'rank',
+        enableSorting: false,
+        cell: ({ row }) => {
+            const rank = row.original.rank;
+            return (
+                <span
+                    className={cn(
+                        'flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
+                        rank === 1 && 'bg-amber-100 text-amber-700',
+                        rank === 2 && 'bg-slate-200 text-slate-700',
+                        rank === 3 && 'bg-orange-100 text-orange-700',
+                        rank > 3 && 'bg-slate-100 text-slate-500',
+                    )}
+                >
+                    {rank}
+                </span>
+            );
+        },
+    },
+    {
+        id: 'agent',
+        header: 'Agent',
+        accessorKey: 'name',
+        cell: ({ row }) => (
+            <span className="flex items-center gap-2.5">
+                <Avatar
+                    name={row.original.name}
+                    color={row.original.color}
+                    size={32}
+                />
+                <span className="truncate text-sm font-medium text-slate-800">
+                    {row.original.name}
+                </span>
+            </span>
+        ),
+    },
+    {
+        id: 'convs',
+        header: 'Percakapan',
+        accessorKey: 'convs',
+        cell: ({ row }) => (
+            <span className="text-sm font-semibold text-slate-700">
+                {row.original.convs}
+            </span>
+        ),
+    },
+    {
+        id: 'response',
+        header: 'Respon',
+        accessorKey: 'response',
+        cell: ({ row }) => (
+            <span className="font-mono text-sm text-slate-600">
+                {row.original.response}
+            </span>
+        ),
+    },
+    {
+        id: 'csat',
+        header: 'CSAT',
+        accessorKey: 'csat',
+        cell: ({ row }) => (
+            <span className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-slate-700">
+                    {row.original.csat}
+                </span>
+                <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                    <span
+                        className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
+                        style={{ width: `${(row.original.csat / 5) * 100}%` }}
+                    />
+                </span>
+            </span>
+        ),
+    },
+];
+
 function TopPerformers() {
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between">
                 <div>
-                    <h3 className="text-base font-semibold text-[#1E2A78]">
+                    <h3 className="text-base font-semibold text-brand">
                         Top Performer Tim
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-500">
                         Berdasarkan resolusi minggu ini
                     </p>
                 </div>
-                <button className="flex items-center gap-1 text-xs font-semibold text-[#3B82F6] hover:underline">
+                <button className="flex items-center gap-1 text-xs font-semibold text-brand-accent hover:underline">
                     Lihat Semua <ChevronRight className="h-3 w-3" />
                 </button>
             </div>
 
-            <div className="mt-5 overflow-x-auto">
-                <div className="min-w-[480px]">
-                    <div className="grid grid-cols-[24px_1.6fr_1fr_1fr_1.2fr] items-center gap-3 border-b border-slate-100 px-1 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                        <span>#</span>
-                        <span>Agent</span>
-                        <span>Percakapan</span>
-                        <span>Respon</span>
-                        <span>CSAT</span>
-                    </div>
-                    {TEAM.map((a) => (
-                        <div
-                            key={a.rank}
-                            className="grid grid-cols-[24px_1.6fr_1fr_1fr_1.2fr] items-center gap-3 border-b border-slate-50 px-1 py-3 last:border-0"
-                        >
-                            <span
-                                className={cn(
-                                    'flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
-                                    a.rank === 1 && 'bg-amber-100 text-amber-700',
-                                    a.rank === 2 && 'bg-slate-200 text-slate-700',
-                                    a.rank === 3 && 'bg-orange-100 text-orange-700',
-                                    a.rank > 3 && 'bg-slate-100 text-slate-500',
-                                )}
-                            >
-                                {a.rank}
-                            </span>
-                            <span className="flex items-center gap-2.5">
-                                <Avatar name={a.name} color={a.color} size={32} />
-                                <span className="truncate text-sm font-medium text-slate-800">
-                                    {a.name}
-                                </span>
-                            </span>
-                            <span className="text-sm font-semibold text-slate-700">
-                                {a.convs}
-                            </span>
-                            <span className="font-mono text-sm text-slate-600">
-                                {a.response}
-                            </span>
-                            <span className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-slate-700">
-                                    {a.csat}
-                                </span>
-                                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                    <span
-                                        className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
-                                        style={{ width: `${(a.csat / 5) * 100}%` }}
-                                    />
-                                </span>
-                            </span>
-                        </div>
-                    ))}
-                </div>
+            <div className="mt-5">
+                <DataTable
+                    columns={teamColumns}
+                    data={TEAM}
+                    className="border-0"
+                    emptyState="Belum ada data tim"
+                />
             </div>
         </div>
     );
@@ -489,15 +551,15 @@ function TopPerformers() {
 
 function ActivityFeed() {
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between">
                 <div>
                     <h3 className="text-base font-semibold text-[#1E2A78]">
                         Aktivitas Terbaru
                     </h3>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                        <span className="relative flex h-2 w-2">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span aria-hidden className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                         </span>
                         Live update
@@ -547,6 +609,32 @@ const RANGES = [
 export default function Dashboard() {
     const [range, setRange] = useState('7d');
     const [open, setOpen] = useState(false);
+    const rangeRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+        const handleClick = (e: MouseEvent) => {
+            if (
+                rangeRef.current &&
+                !rangeRef.current.contains(e.target as Node)
+            ) {
+                setOpen(false);
+            }
+        };
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClick);
+        document.addEventListener('keydown', handleKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('keydown', handleKey);
+        };
+    }, [open]);
 
     const today = useMemo(() => {
         return new Date().toLocaleDateString('id-ID', {
@@ -567,7 +655,10 @@ export default function Dashboard() {
                     <div>
                         <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1E2A78] sm:text-3xl">
                             Selamat Pagi, Budi!
-                            <span className="inline-block animate-pulse">
+                            <span
+                                aria-hidden
+                                className="inline-block animate-pulse motion-reduce:animate-none"
+                            >
                                 👋
                             </span>
                         </h1>
@@ -575,31 +666,35 @@ export default function Dashboard() {
                             {today}
                         </p>
                     </div>
-                    <div
-                        className="relative"
-                        onMouseLeave={() => setOpen(false)}
-                    >
+                    <div className="relative" ref={rangeRef}>
                         <button
                             type="button"
                             onClick={() => setOpen((o) => !o)}
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
+                            aria-haspopup="listbox"
+                            aria-expanded={open}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none"
                         >
                             <Calendar className="h-4 w-4 text-slate-500" />
                             <span>{activeRange.label}</span>
                             <ChevronDown className="h-4 w-4 text-slate-400" />
                         </button>
                         {open && (
-                            <div className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                            <div
+                                role="listbox"
+                                className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+                            >
                                 {RANGES.map((r) => (
                                     <button
                                         key={r.id}
                                         type="button"
+                                        role="option"
+                                        aria-selected={r.id === range}
                                         onClick={() => {
                                             setRange(r.id);
                                             setOpen(false);
                                         }}
                                         className={cn(
-                                            'block w-full px-3 py-2 text-left text-sm transition',
+                                            'block w-full min-h-11 px-3 py-2 text-left text-sm transition focus-visible:bg-slate-100 focus-visible:outline-none',
                                             r.id === range
                                                 ? 'bg-blue-50 font-semibold text-[#1E2A78]'
                                                 : 'text-slate-600 hover:bg-slate-50',

@@ -21,6 +21,7 @@ import {
     SidebarHeader,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { ChatCepatLogo } from '@/components/shared/chatcepat-logo';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
@@ -83,25 +84,10 @@ export function AppSidebar() {
             className="border-r border-slate-200 bg-white"
         >
             <SidebarHeader className="border-b border-slate-200 bg-white p-3">
-                <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#1E2A78] to-[#3B82F6] text-sm font-bold text-white">
-                        TS
-                    </span>
-                    {!collapsed && (
-                        <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                                <span className="truncate text-sm font-semibold text-slate-900">
-                                    Toko Sembako Maju
-                                </span>
-                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                                    Pro
-                                </span>
-                            </div>
-                            <div className="mt-0.5 text-xs text-slate-500">
-                                3/5 channel terhubung
-                            </div>
-                        </div>
-                    )}
+                <div className="flex items-center justify-center">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+                        <ChatCepatLogo size={48} withWordmark={false} />
+                    </div>
                 </div>
             </SidebarHeader>
 
@@ -127,8 +113,8 @@ export function AppSidebar() {
                                                 className={cn(
                                                     'group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none',
                                                     active
-                                                        ? 'bg-gradient-to-r from-blue-50 to-blue-100/40 text-[#1E2A78] shadow-sm'
-                                                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                                                        ? 'bg-gradient-to-r from-[#DBEAFE] to-[#DBEAFE]/40 text-[#1E2A78] shadow-sm'
+                                                        : 'text-slate-600 hover:bg-slate-100 hover:text-[#1E2A78]',
                                                 )}
                                             >
                                                 {active && (
@@ -184,16 +170,16 @@ export function AppSidebar() {
 
             <SidebarFooter className="border-t border-slate-200 bg-white p-3">
                 {!collapsed && (
-                    <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+                    <div className="rounded-xl border border-[#DBEAFE] bg-[#DBEAFE]/40 p-3">
                         <div className="flex items-center justify-between text-xs">
                             <span className="font-medium text-slate-600">
                                 Pesan terkirim
                             </span>
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-[#1E2A78]">
                                 1.234 / 5.000
                             </span>
                         </div>
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-blue-100">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DBEAFE]">
                             <div
                                 className="h-full rounded-full bg-gradient-to-r from-[#1E2A78] to-[#3B82F6]"
                                 style={{ width: '24.7%' }}
@@ -201,7 +187,7 @@ export function AppSidebar() {
                         </div>
                         <button
                             type="button"
-                            className="mt-3 w-full rounded-lg border border-[#3B82F6] px-3 py-1.5 text-xs font-semibold text-[#3B82F6] transition hover:bg-[#3B82F6] hover:text-white"
+                            className="mt-3 min-h-9 w-full rounded-lg border border-[#3B82F6] px-3 py-1.5 text-xs font-semibold text-[#3B82F6] transition hover:bg-[#3B82F6] hover:text-white focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none"
                         >
                             Upgrade Paket
                         </button>

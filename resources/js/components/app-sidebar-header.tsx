@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, ChevronDown, HelpCircle, Search, Settings } from 'lucide-react';
+import { Bell, HelpCircle, Search, Settings } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import {
     Avatar,
@@ -11,12 +11,14 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ChatCepatLogo } from '@/components/shared/chatcepat-logo';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import type { Auth } from '@/types/auth';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 const tabs = [
@@ -29,13 +31,10 @@ export function AppSidebarHeader({
 }: {
     breadcrumbs?: BreadcrumbItemType[];
 }) {
-    const page = usePage();
-    const auth = page.props.auth as
-        | { user?: { name?: string; email?: string; avatar?: string } }
-        | undefined;
+    const page = usePage<{ auth?: Auth }>();
     const getInitials = useInitials();
     const { isCurrentUrl } = useCurrentUrl();
-    const user = auth?.user;
+    const user = page.props.auth?.user;
 
     return (
         <header className="sticky top-0 z-30 flex flex-col border-b border-slate-200 bg-white">
@@ -50,10 +49,10 @@ export function AppSidebarHeader({
                                 key={tab.id}
                                 href={tab.href}
                                 className={cn(
-                                    'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+                                    'min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none',
                                     active
-                                        ? 'bg-blue-50 text-[#1E2A78]'
-                                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                                        ? 'bg-[#DBEAFE] text-[#1E2A78]'
+                                        : 'text-slate-600 hover:bg-slate-100 hover:text-[#1E2A78]',
                                 )}
                             >
                                 {tab.label}
@@ -70,7 +69,10 @@ export function AppSidebarHeader({
                         aria-label="Pencarian global"
                         className="flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none"
                     />
-                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                    <kbd
+                        aria-hidden
+                        className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500"
+                    >
                         ⌘K
                     </kbd>
                 </div>
@@ -78,43 +80,38 @@ export function AppSidebarHeader({
                 <div className="ml-auto flex items-center gap-1">
                     <button
                         type="button"
-                        aria-label="Notifikasi"
-                        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+                        aria-label="Notifikasi (ada pesan baru)"
+                        className="relative flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none"
                     >
                         <Bell className="h-5 w-5" />
-                        <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                        <span
+                            aria-hidden
+                            className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"
+                        />
                     </button>
                     <button
                         type="button"
                         aria-label="Bantuan"
-                        className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 sm:flex"
+                        className="hidden h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none sm:flex"
                     >
                         <HelpCircle className="h-5 w-5" />
                     </button>
                     <button
                         type="button"
                         aria-label="Pengaturan"
-                        className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 sm:flex"
+                        className="hidden h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:outline-none sm:flex"
                     >
                         <Settings className="h-5 w-5" />
                     </button>
 
                     <button
                         type="button"
-                        className="ml-1 hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-left transition hover:border-slate-300 hover:bg-slate-50 lg:flex"
+                        aria-label="Tenant aktif"
+                        className="ml-1 hidden items-center rounded-xl border border-slate-200 bg-white p-1 transition hover:border-slate-300 hover:bg-slate-50 lg:flex"
                     >
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#1E2A78] to-[#3B82F6] text-[11px] font-bold text-white">
-                            TS
+                        <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg">
+                            <ChatCepatLogo size={36} withWordmark={false} />
                         </span>
-                        <span className="flex flex-col leading-tight">
-                            <span className="text-xs font-semibold text-slate-900">
-                                Toko Sembako
-                            </span>
-                            <span className="text-[10px] text-slate-500">
-                                Owner
-                            </span>
-                        </span>
-                        <ChevronDown className="h-4 w-4 text-slate-400" />
                     </button>
 
                     <DropdownMenu>
@@ -136,7 +133,7 @@ export function AppSidebarHeader({
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-56" align="end">
-                            {user && <UserMenuContent user={user as any} />}
+                            {user && <UserMenuContent user={user} />}
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>

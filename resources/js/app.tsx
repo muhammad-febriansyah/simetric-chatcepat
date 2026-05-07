@@ -1,11 +1,14 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { configureEcho } from '@laravel/echo-react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import { configureEcho } from '@laravel/echo-react';
+import { queryClient } from '@/lib/query-client';
 
 configureEcho({
     broadcaster: 'reverb',
@@ -29,11 +32,30 @@ createInertiaApp({
     },
     strictMode: true,
     withApp(app) {
+        const recaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as
+            | string
+            | undefined;
+
+        const tree = (
+            <QueryClientProvider client={queryClient}>
+                <TooltipProvider delayDuration={0}>
+                    {app}
+                    <Toaster />
+                </TooltipProvider>
+            </QueryClientProvider>
+        );
+
+        if (!recaptchaKey) {
+            return tree;
+        }
+
         return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
+            <GoogleReCaptchaProvider
+                reCaptchaKey={recaptchaKey}
+                scriptProps={{ async: true, defer: true }}
+            >
+                {tree}
+            </GoogleReCaptchaProvider>
         );
     },
     progress: {
